@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Levantamento do projeto – Plataforma de carregadores</title>
+<style>
+:root{--bg:#f3f2ec;--card:#fff;--ink:#12201a;--mut:#5b6962;--line:#d8d6ca;--ac:#0a6a50;--ac2:#e0f1e8;--onac:#fff;--lime:#cdf26a;--warn:#b4321f;--warnbg:#fbe9e5}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--card:#16211b;--ink:#eaf1ec;--mut:#9db0a5;--line:#2b3b33;--ac:#6fd6a8;--ac2:#173326;--onac:#08130e;--warn:#ff9a85;--warnbg:#3a1d17}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+.hero{background:#0e1a15;color:#e9f2ec;padding:34px 0 30px}
+.hero .logo{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--lime);font-weight:600}
+.hero svg{width:22px;height:22px;flex:none}
+.hero h1{font-size:clamp(26px,6.4vw,38px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 12px;font-weight:750}
+.hero p{margin:0 0 8px;color:#b9cbc1;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid #2f4339;color:#d5e4db}
+.chip b{color:var(--lime);font-weight:650}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-top:9px;padding-bottom:9px}
+.bar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+.track{height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--ac);transition:width .25s}
+
+form{counter-reset:q;padding-bottom:60px}
+.part-h{margin:34px 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);background:var(--ac2);padding:3px 9px;border-radius:6px}
+.part-h h2{font-size:24px;letter-spacing:-.015em;line-height:1.2;margin:10px 0 6px}
+.part-h p{margin:0;color:var(--mut)}
+.sec{margin-top:28px}
+.sec-t{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:650;margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+
+.q{counter-increment:q;padding:20px 0 4px}
+.q[hidden]{display:none}
+.q h4{margin:0;font-size:17px;line-height:1.35;font-weight:650;display:flex;gap:10px}
+.q h4:before{content:counter(q);flex:none;min-width:26px;height:26px;border-radius:7px;background:var(--ac2);color:var(--ac);font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:-1px}
+.req{font-size:11px;font-weight:600;color:var(--warn);margin-left:8px;white-space:nowrap}
+.help{margin:6px 0 0 36px;font-size:14px;color:var(--mut)}
+.body{margin:12px 0 0 36px}
+@media(max-width:520px){.help,.body{margin-left:0}.q h4{gap:8px}}
+
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:block;padding:12px 14px 12px 44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;line-height:1.35;position:relative;transition:border-color .12s,background .12s}
+.opt span:before{content:"";position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--line);border-radius:50%;background:var(--card)}
+.opt.c span:before{border-radius:5px}
+.opt:hover span{border-color:var(--ac)}
+.opt input:checked + span{border-color:var(--ac);background:var(--ac2)}
+.opt input:checked + span:before{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px var(--ac2)}
+.opt.c input:checked + span:before{box-shadow:none}
+.opt.c input:checked + span:after{content:"";position:absolute;left:19px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid var(--onac);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.opt input:focus-visible + span{outline:2px solid var(--ac);outline-offset:2px}
+
+.txt{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+.txt::placeholder{color:var(--mut);opacity:.7}
+.txt:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
+.other{margin-top:2px}
+.q.invalid h4{color:var(--warn)}
+.q.invalid .txt,.q.invalid .opt span{border-color:var(--warn)}
+
+.send{margin:34px 0 0;padding:20px;border:1.5px dashed var(--line);border-radius:16px;background:var(--card)}
+.send p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.btn{font:inherit;font-weight:650;border:0;border-radius:12px;padding:13px 20px;cursor:pointer;background:var(--ac);color:var(--onac);min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.07)}
+.btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.divider{margin:46px 0 0;padding-top:30px;border-top:2px solid var(--ink)}
+
+.ov{position:fixed;inset:0;z-index:20;background:rgba(8,16,12,.62);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 18px 26px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.sheet p{margin:0 0 12px;color:var(--mut);font-size:14px}
+#sum{height:240px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.acts{display:grid;gap:8px;margin-top:14px}
+.acts .btn{width:100%}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.foot{margin-top:30px;font-size:13px;color:var(--mut)}
+.foot button{font:inherit;color:var(--mut);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+      Levantamento do projeto
+    </div>
+    <h1>Plataforma de gestão de carregadores de veículos elétricos</h1>
+    <p>Estas perguntas me ajudam a entender o que você precisa e a escolher o melhor caminho técnico, com prazo e custo realistas.</p>
+    <p>Não existe resposta errada. Marcar <b>“Ainda não sei”</b> também ajuda, porque mostra o que precisamos decidir juntos.</p>
+    <div class="chips">
+      <span class="chip">Parte 1 · <b>~15 min</b></span>
+      <span class="chip">Parte 2 · <b>opcional</b></span>
+      <span class="chip">Salva sozinho neste aparelho</span>
+    </div>
+  </div>
+</header>
+
+<div class="bar" aria-live="polite">
+  <div class="wrap">
+    <div class="row"><span id="bt">Parte 1</span><span id="bp"></span></div>
+    <div class="track"><div class="fill" id="bf"></div></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <form id="f" autocomplete="off" onsubmit="return false"></form>
+  <p class="foot">Suas respostas ficam só neste aparelho até você enviar. <button type="button" id="reset">Recomeçar do zero</button></p>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
+    <h3 id="st">Confira e envie</h3>
+    <p id="sp">Este é o resumo das suas respostas. Ao tocar em enviar, o WhatsApp abre com o texto pronto.</p>
+    <textarea id="sum" class="txt" readonly></textarea>
+    <div class="acts">
+      <button type="button" class="btn" id="bwa">Enviar pelo WhatsApp</button>
+      <button type="button" class="btn ghost" id="bcp">Copiar texto</button>
+      <button type="button" class="btn ghost" id="bdl">Baixar como arquivo (.txt)</button>
+      <button type="button" class="btn ghost" id="bcl">Voltar e editar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===== CONFIGURAÇÃO (quem envia o arquivo edita aqui) ===== */
+const CONFIG = {
+  whatsapp: "",            // número que recebe as respostas, só dígitos com DDI+DDD. Ex.: "5511999999999". Vazio = o cliente escolhe o contato.
+  storageKey: "levantamento-carregadores-v1"
+};
+
+/* ===== PERGUNTAS ===== */
+const OTHER = "__other";
+const INVEST = ["Até R$ 30 mil","De R$ 30 a 60 mil","De R$ 60 a 120 mil","De R$ 120 a 250 mil","Acima de R$ 250 mil","Prefiro conversar antes de definir"];
+const MENSAL = ["Até R$ 1.000 por mês","De R$ 1.000 a 3.000 por mês","De R$ 3.000 a 8.000 por mês","Acima de R$ 8.000 por mês","Ainda não sei"];
+const ESCALA = ["1 a 4 carregadores","5 a 20 carregadores","21 a 100 carregadores","Mais de 100 carregadores","Ainda não sei"];
+const outras = S => /outras empresas/.test(S.quemUsa || "");
+
+const PARTS = [
+{ id:"p1", tag:"Parte 1", title:"O essencial", sub:"Com estas respostas já consigo indicar o caminho técnico e uma faixa de prazo e investimento.",
+ sections:[
+ { title:"Sobre você", qs:[
+  {id:"nome", t:"text", q:"Seu nome", short:"Nome", req:true},
+  {id:"empresa", t:"text", q:"Nome da empresa", short:"Empresa", req:true},
+  {id:"local", t:"text", q:"Em que cidade e estado pretende atuar?", short:"Onde vai atuar", ph:"Ex.: Campinas/SP e região"},
+  {id:"momento", t:"radio", q:"Em que ponto você está hoje?", short:"Momento atual", other:true, opts:["Só tenho a ideia","Já tenho o ponto ou terreno definido","Já comprei ou escolhi os carregadores","Já tenho carregadores funcionando","Já opero uma rede e quero trocar de sistema"]},
+  {id:"problema", t:"long", q:"Em uma ou duas frases: o que você quer que essa plataforma faça por você?", short:"Objetivo", ph:"Ex.: Controlar meus postos, cobrar o motorista e ver quanto cada carregador rende."}
+ ]},
+ { title:"Como o negócio vai funcionar", qs:[
+  {id:"quemUsa", t:"radio", q:"Quem vai usar a plataforma para administrar carregadores?", short:"Quem usa a plataforma",
+   help:"Isso muda bastante a construção. Se várias empresas usam, cada uma precisa enxergar só os seus próprios dados e o seu próprio dinheiro.",
+   opts:["Só a minha empresa, nas minhas próprias estações","Minha empresa e também outras empresas, para quem vou vender o acesso","Principalmente outras empresas: vou revender como produto","Ainda não sei"]},
+  {id:"cobrarOperador", t:"check", q:"Como pensa em cobrar de quem usar a plataforma?", short:"Cobrança dos operadores", other:true, showIf:outras,
+   opts:["Mensalidade fixa","Valor por carregador cadastrado","Percentual sobre cada recarga","Taxa de implantação (entrada)","Ainda não sei"]},
+  {id:"locais", t:"radio", q:"Em quantos locais (postos) os carregadores ficarão no começo?", short:"Locais no início", opts:["1 local","2 a 5 locais","6 a 20 locais","Mais de 20 locais","Ainda não sei"]},
+  {id:"escala0", t:"radio", q:"Quantos carregadores no total, somando todos os locais, no começo?", short:"Carregadores no início", opts:ESCALA},
+  {id:"escala12", t:"radio", q:"E daqui a 12 meses?", short:"Carregadores em 12 meses", opts:ESCALA}
+ ]},
+ { title:"Os carregadores", qs:[
+  {id:"equip", t:"radio", q:"Sobre os equipamentos:", short:"Situação dos equipamentos", other:true, opts:["Já comprei","Já escolhi o modelo, mas ainda não comprei","Ainda não escolhi"]},
+  {id:"marca", t:"text", q:"Marca do carregador", short:"Marca", showIf:S=>S.equip!=="Ainda não escolhi", ph:"Ex.: WEG, Intelbras, Schneider, ABB, Wallbox…",
+   help:"Os dados do equipamento são o que mais pesa na escolha das tecnologias."},
+  {id:"modelo", t:"text", q:"Modelo exato", short:"Modelo", showIf:S=>S.equip!=="Ainda não escolhi", ph:"Código completo, como está escrito",
+   help:"Fica na etiqueta lateral do carregador, na caixa, na nota fiscal ou na proposta do fornecedor."},
+  {id:"qtdModelo", t:"text", q:"Quantas unidades de cada modelo?", short:"Unidades por modelo", showIf:S=>S.equip!=="Ainda não escolhi", ph:"Ex.: 4 do modelo X e 2 do modelo Y"},
+  {id:"potencia", t:"text", q:"Potência de cada modelo (kW)", short:"Potência", showIf:S=>S.equip!=="Ainda não escolhi", ph:"Ex.: 7,4 kW · 22 kW · 60 kW"},
+  {id:"conectores", t:"check", q:"Tipo de conector (plugue)", short:"Conectores", showIf:S=>S.equip!=="Ainda não escolhi", opts:["Tipo 2 (Mennekes)","CCS2","CHAdeMO","GB/T","Tipo 1","Não sei"]},
+  {id:"fornecedor", t:"text", q:"Quem vendeu ou importou o equipamento?", short:"Fornecedor", showIf:S=>S.equip!=="Ainda não escolhi", ph:"Empresa e contato, se tiver",
+   help:"Preciso falar com o fornecedor para confirmar o suporte a OCPP e como configurar o carregador."},
+  {id:"docs", t:"radio", q:"Você tem o manual ou a ficha técnica do carregador?", short:"Manual/ficha técnica", showIf:S=>S.equip!=="Ainda não escolhi", opts:["Tenho e vou enviar pelo WhatsApp","Vou pedir ao fornecedor","Não tenho"]},
+  {id:"ocpp", t:"radio", q:"O fabricante informa que o carregador funciona com OCPP?", short:"Fala OCPP?",
+   help:"OCPP é a “língua padrão” entre o carregador e o sistema de gestão. Costuma estar no manual ou na ficha técnica. Se o equipamento não usa OCPP, prazo e custo podem mudar bastante.",
+   opts:["Sim, OCPP 1.6","Sim, OCPP 2.0.1","Sim, mas não sei a versão","Não, usa sistema ou aplicativo próprio do fabricante","Não sei, vou perguntar ao fornecedor"]},
+  {id:"tipo", t:"check", q:"Que tipo de carregador?", short:"Tipo de carregador", opts:["Corrente alternada (AC), de 3 a 22 kW: tipo wallbox ou poste","Corrente contínua (DC), rápido, a partir de 30 kW","Não sei"]},
+  {id:"conexao", t:"check", q:"Como o carregador se conecta à internet?", short:"Conexão do carregador", opts:["Chip 4G ou 5G","Wi-Fi","Cabo de rede (Ethernet)","Não sei"]},
+  {id:"medidor", t:"radio", q:"O carregador mede a energia entregue (kWh)?", short:"Mede kWh", help:"É preciso medir para cobrar pelo consumo real.", opts:["Sim","Não","Não sei"]}
+ ]},
+ { title:"Como o motorista vai usar", qs:[
+  {id:"inicio", t:"check", q:"Como o motorista vai iniciar o carregamento?", short:"Início do carregamento", other:true, opts:["Lendo um QR Code no carregador","Por aplicativo","Por cartão ou tag (RFID)","Aproximando o celular (NFC)","Direto no carregador, pagando na hora","Ainda não sei"]},
+  {id:"app", t:"radio", q:"O aplicativo precisa estar nas lojas (Google Play e App Store) desde o primeiro dia?", short:"App nas lojas", help:"Um site que funciona no celular, sem instalar, é bem mais rápido e barato de lançar. O app nas lojas exige contas de desenvolvedor e aprovação das lojas.",
+   opts:["Sim, é essencial","Pode começar como site no celular e o aplicativo vem depois","Não sei"]},
+  {id:"conta", t:"radio", q:"O motorista precisa se cadastrar?", short:"Cadastro do motorista", opts:["Sim, com cadastro e login","Não, pode pagar e carregar sem cadastro","As duas opções","Não sei"]}
+ ]},
+ { title:"Pagamento", qs:[
+  {id:"formas", t:"check", q:"Como o motorista poderá pagar?", short:"Formas de pagamento", other:true, opts:["PIX","Cartão de crédito","Cartão de débito","Créditos pré-pagos na carteira do app","Assinatura ou plano mensal","Faturamento mensal para empresas e frotas"]},
+  {id:"cobranca", t:"check", q:"Como pretende cobrar a recarga?", short:"Modelo de cobrança", opts:["Por kWh consumido","Por tempo de uso","Valor fixo por recarga","Taxa extra por ficar na vaga depois de carregar","Combinação de mais de um","Ainda não sei"]},
+  {id:"recebe", t:"radio", q:"Quem recebe o dinheiro das recargas?", short:"Quem recebe o dinheiro",
+   help:"Tem peso jurídico e financeiro. Se a plataforma recebe e repassa, ela precisa de regras e autorizações específicas.",
+   opts:["Cai direto na conta de quem é dono do carregador","Cai na conta da plataforma e depois é repassado entre os envolvidos","Ainda não sei"]},
+  {id:"gateway", t:"text", q:"Já tem conta em algum meio de pagamento? Qual?", short:"Meio de pagamento atual", ph:"Mercado Pago, Asaas, Stripe, Pagar.me, Iugu, outro, nenhum…"},
+  {id:"nf", t:"radio", q:"Nota fiscal ou comprovante da recarga:", short:"Nota fiscal", opts:["Preciso emitir nota fiscal de cada recarga automaticamente","Basta um comprovante digital","Emito por fora, manualmente","Não sei"]}
+ ]},
+ { title:"Orçamento e prazo", qs:[
+  {id:"invest", t:"radio", q:"Quanto pretende investir para colocar a primeira versão no ar?", short:"Investimento da 1ª versão", req:true,
+   help:"Não é compromisso. Serve para eu propor o que cabe em cada faixa, sem perder tempo com algo fora da realidade.", opts:INVEST},
+  {id:"mensal", t:"radio", q:"E por mês, para manter funcionando (servidor, pagamentos, suporte)?", short:"Custo mensal de manutenção", opts:MENSAL},
+  {id:"prazo", t:"radio", q:"Em quanto tempo precisa da primeira versão funcionando?", short:"Prazo da 1ª versão", req:true, opts:["Até 60 dias","De 3 a 4 meses","De 5 a 6 meses","Mais de 6 meses","Sem pressa, depende do orçamento"]},
+  {id:"dataFixa", t:"text", q:"Existe alguma data fixa? (inauguração, contrato, investidor)", short:"Data fixa", ph:"Pode deixar em branco"},
+  {id:"contrato", t:"radio", q:"Como prefere contratar o desenvolvimento?", short:"Forma de contratação", opts:["Preço fechado para um escopo definido","Valor mensal com equipe dedicada","Por horas trabalhadas","Aberto a conversar"]},
+  {id:"dono", t:"radio", q:"A plataforma será sua: servidores, domínio, contas e código em nome da sua empresa?", short:"Propriedade da plataforma", opts:["Sim, tudo no nome da minha empresa","Pode ficar comigo (desenvolvedor) no começo e a empresa assume depois","Não sei"]},
+  {id:"decisor", t:"text", q:"Quem, do seu lado, aprova as decisões e valida as entregas?", short:"Quem decide", ph:"Nome e cargo"}
+ ]}
+]},
+{ id:"p2", tag:"Parte 2 · opcional", title:"Detalhes que refinam a proposta", sub:"Se estiver sem tempo, envie a Parte 1 agora e volte nesta parte depois. As respostas ficam salvas.",
+ sections:[
+ { title:"Operação do dia a dia", qs:[
+  {id:"perfis", t:"check", q:"Quem vai usar o painel de gestão, e com que poder?", short:"Perfis de acesso", other:true, opts:["Dono: vê e altera tudo","Gerente de unidade: só o seu posto","Atendente: operação básica","Financeiro: só relatórios, sem alterar nada","Suporte técnico"]},
+  {id:"preco", t:"check", q:"Que regras de preço você precisa?", short:"Regras de preço", other:true, opts:["Preço diferente por horário (ex.: mais barato de madrugada)","Preço diferente por posto","Preço diferente por carregador","Desconto para clientes ou frotas cadastrados","Cupons e promoções","Um preço único basta no começo"]},
+  {id:"reserva", t:"radio", q:"O motorista poderá reservar um carregador?", short:"Reservas", opts:["Sim, já na primeira versão","Só numa versão futura","Não","Não sei"]},
+  {id:"alertas", t:"check", q:"Como quer ser avisado quando um carregador cair ou der falha?", short:"Alertas de falha", other:true, opts:["Aviso no painel","E-mail","WhatsApp","Notificação no celular","Não preciso de aviso"]},
+  {id:"relat", t:"check", q:"Quais relatórios são indispensáveis?", short:"Relatórios", other:true, opts:["Faturamento por posto e por carregador","Energia vendida (kWh)","Custo da conta de luz x receita (margem)","Repasses a pagar","Horários de maior uso","Falhas e tempo fora do ar","Exportar para Excel ou contabilidade"]},
+  {id:"suporteMot", t:"radio", q:"Quem atende o motorista quando algo dá errado? (não carregou, cobrança errada)", short:"Atendimento ao motorista", opts:["Eu ou minha equipe","O operador de cada posto","Preciso de um canal dentro da plataforma (chat ou WhatsApp)","Não sei"]}
+ ]},
+ { title:"Marca e revenda", qs:[
+  {id:"whitelabel", t:"radio", q:"Cada empresa que usar a plataforma terá a própria marca?", short:"Marca de cada operador", showIf:outras,
+   opts:["Sim, cada uma com seu aplicativo e identidade","Um só aplicativo, com a minha marca, e cada empresa aparece dentro dele","Painel de gestão personalizado por empresa; o app é um só","Não sei"]},
+  {id:"marcaPronta", t:"check", q:"O que já existe da sua marca?", short:"Marca existente", opts:["Nome definido","Logotipo","Cores e identidade visual","Domínio na internet registrado","Nada ainda"]},
+  {id:"idioma", t:"check", q:"Em quais idiomas?", short:"Idiomas", opts:["Português","Inglês","Espanhol"]}
+ ]},
+ { title:"Integrações e visibilidade", qs:[
+  {id:"mapas", t:"radio", q:"Quer que os postos apareçam em mapas e aplicativos de terceiros? (Google Maps, PlugShare…)", short:"Aparecer em mapas externos", opts:["Sim","Não, só no meu aplicativo","Não sei"]},
+  {id:"roaming", t:"radio", q:"No futuro, motoristas de outras redes poderão usar seus carregadores, e os seus poderão usar os de outras?", short:"Interoperabilidade (roaming)", opts:["Sim, é uma meta","Talvez no futuro","Não","Não sei"]},
+  {id:"integra", t:"check", q:"Precisa conectar com algo que já usa?", short:"Integrações", other:true, opts:["Sistema de contabilidade ou ERP","Emissor de notas fiscais","Medidor ou concessionária de energia","Energia solar (geração própria)","CRM ou WhatsApp de atendimento","Nada por enquanto"]},
+  {id:"atual", t:"long", q:"Se já usa algum sistema hoje, qual é e o que falta nele?", short:"Sistema atual", ph:"Pode deixar em branco"}
+ ]},
+ { title:"Responsabilidades", qs:[
+  {id:"cnpj", t:"radio", q:"Já tem empresa (CNPJ) e conta bancária PJ para receber as recargas?", short:"CNPJ e conta PJ", opts:["Sim","Em andamento","Ainda não"]},
+  {id:"manut", t:"radio", q:"Depois que a plataforma estiver no ar, quem cuida dela?", short:"Manutenção pós-lançamento", opts:["Quero que a software house continue (suporte e melhorias)","Tenho equipe de tecnologia própria","Ainda não sei"]},
+  {id:"tech", t:"text", q:"Tem alguma exigência de tecnologia ou equipe própria que precise entender o código?", short:"Exigências técnicas", ph:"Pode deixar em branco"}
+ ]},
+ { title:"Referências e expectativas", qs:[
+  {id:"refs", t:"long", q:"Que plataformas ou aplicativos de carregamento você admira?", short:"Referências", ph:"Nomes ou links"},
+  {id:"evitar", t:"long", q:"O que você NÃO quer que a plataforma seja ou faça?", short:"O que evitar"},
+  {id:"sucesso", t:"long", q:"Daqui a 6 meses, o que precisa ter acontecido para você dizer que o projeto deu certo?", short:"Sucesso em 6 meses"},
+  {id:"extra", t:"long", q:"Mais alguma coisa que eu deveria saber?", short:"Observações"}
+ ]}
+]}
+];
+
+/* ===== MOTOR ===== */
+const $ = s => document.querySelector(s);
+const form = $("#f");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const QS = [];
+PARTS.forEach((p,pi)=>p.sections.forEach(s=>s.qs.forEach(q=>{ q.part=pi; QS.push(q); })));
+
+function qHtml(q){
+  let body;
+  if(q.t==="text") body = `<input class="txt" type="text" name="${q.id}" placeholder="${esc(q.ph||"")}">`;
+  else if(q.t==="long") body = `<textarea class="txt" name="${q.id}" rows="3" placeholder="${esc(q.ph||"")}"></textarea>`;
+  else {
+    const type = q.t==="radio" ? "radio" : "checkbox", cls = q.t==="radio" ? "opt" : "opt c";
+    const opts = q.opts.map(o=>`<label class="${cls}"><input type="${type}" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`);
+    if(q.other) opts.push(`<label class="${cls}"><input type="${type}" name="${q.id}" value="${OTHER}"><span>Outro</span></label><input class="txt other" name="${q.id}_o" placeholder="Escreva aqui" hidden>`);
+    body = `<div class="opts">${opts.join("")}</div>`;
+  }
+  return `<div class="q" data-id="${q.id}" role="group" aria-labelledby="l_${q.id}">
+    <h4 id="l_${q.id}"><span>${q.q}${q.req?'<b class="req">obrigatória</b>':""}</span></h4>
+    ${q.help?`<p class="help">${q.help}</p>`:""}<div class="body">${body}</div></div>`;
+}
+
+form.innerHTML = PARTS.map((p,pi)=>`
+  <section class="part ${pi?"divider":""}" id="${p.id}">
+    <div class="part-h"><span class="tag">${p.tag}</span><h2>${p.title}</h2><p>${p.sub}</p></div>
+    ${p.sections.map(s=>`<div class="sec"><h3 class="sec-t">${s.title}</h3>${s.qs.map(qHtml).join("")}</div>`).join("")}
+    <div class="send">
+      <p>${pi===0 ? "Terminou a Parte 1? Já pode enviar. A Parte 2 é opcional e pode ficar para depois." : "Terminou? Confira e envie tudo de uma vez."}</p>
+      <button type="button" class="btn" data-send="${pi+1}">${pi===0 ? "Revisar e enviar a Parte 1" : "Revisar e enviar tudo"}</button>
+    </div>
+  </section>`).join("");
+
+const root = q => form.querySelector(`[data-id="${q.id}"]`);
+const visible = (q,S) => !q.showIf || q.showIf(S);
+
+function read(){
+  const S = {};
+  QS.forEach(q=>{
+    const r = root(q);
+    if(q.t==="text"||q.t==="long"){ S[q.id] = r.querySelector(".txt").value.trim(); return; }
+    const on = [...r.querySelectorAll("input:checked")].map(i=>i.value);
+    S[q.id] = q.t==="radio" ? (on[0]||"") : on;
+    if(q.other) S[q.id+"_o"] = r.querySelector(".other").value.trim();
+  });
+  return S;
+}
+function answer(q,S){
+  if(q.t==="text"||q.t==="long") return S[q.id];
+  const fix = v => v===OTHER ? "Outro" + (S[q.id+"_o"] ? ": "+S[q.id+"_o"] : "") : v;
+  return q.t==="radio" ? fix(S[q.id]) : S[q.id].map(fix).join("; ");
+}
+const answered = (q,S) => visible(q,S) && !!answer(q,S);
+
+function update(){
+  const S = read();
+  QS.forEach(q=>{
+    const r = root(q);
+    r.hidden = !visible(q,S);
+    if(q.other) r.querySelector(".other").hidden = ![].concat(S[q.id]).includes(OTHER);
+    if(answered(q,S)) r.classList.remove("invalid");
+  });
+  const pr = [0,1].map(pi=>{ const v = QS.filter(q=>q.part===pi&&visible(q,S)); return {a:v.filter(q=>answered(q,S)).length, n:v.length}; });
+  const p1 = pr[0], inP2 = form.querySelector("#p2").getBoundingClientRect().top < innerHeight*0.5;
+  const cur = inP2 ? pr[1] : p1;
+  $("#bt").textContent = inP2 ? "Parte 2 (opcional)" : "Parte 1";
+  $("#bp").textContent = `${cur.a} de ${cur.n} respondidas`;
+  $("#bf").style.width = (cur.n ? cur.a/cur.n*100 : 0) + "%";
+  try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(S)); }catch(e){}
+  return S;
+}
+function restore(){
+  let S; try{ S = JSON.parse(localStorage.getItem(CONFIG.storageKey)||"null"); }catch(e){}
+  if(!S) return;
+  QS.forEach(q=>{
+    const r = root(q);
+    if(q.t==="text"||q.t==="long") r.querySelector(".txt").value = S[q.id]||"";
+    else r.querySelectorAll("input[type=radio],input[type=checkbox]").forEach(i=>{ i.checked = [].concat(S[q.id]||[]).includes(i.value); });
+    if(q.other) r.querySelector(".other").value = S[q.id+"_o"]||"";
+  });
+}
+
+/* resumo para envio */
+function summary(upto){
+  const S = read(), L = [];
+  const d = new Date().toLocaleDateString("pt-BR");
+  L.push("*Levantamento – Plataforma de carregadores*", `Preenchido em ${d}`);
+  let faltam = 0;
+  PARTS.slice(0,upto).forEach(p=>{
+    L.push("", `*${p.tag}: ${p.title}*`);
+    p.sections.forEach(s=>{
+      const ls = [];
+      s.qs.forEach(q=>{ if(!visible(q,S)) return; const a = answer(q,S); if(a) ls.push(`• ${q.short}: ${a}`); else faltam++; });
+      if(ls.length) L.push("", `_${s.title}_`, ...ls);
+    });
+  });
+  if(faltam) L.push("", `(${faltam} pergunta${faltam>1?"s":""} sem resposta)`);
+  return L.join("\n");
+}
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,3200); }
+
+function missing(upto){
+  const S = read(); let first=null;
+  QS.filter(q=>q.part<upto && q.req && !answered(q,S)).forEach(q=>{ root(q).classList.add("invalid"); first = first||root(q); });
+  if(first){ first.scrollIntoView({behavior:"smooth",block:"center"}); toast("Falta responder as perguntas marcadas como obrigatórias."); return true; }
+  return false;
+}
+
+let sending = 1;
+function openSheet(upto){
+  if(missing(upto)) return;
+  sending = upto;
+  $("#sum").value = summary(upto);
+  $("#st").textContent = upto===1 ? "Confira e envie a Parte 1" : "Confira e envie tudo";
+  $("#ov").hidden = false; document.body.style.overflow = "hidden";
+}
+function closeSheet(){ $("#ov").hidden = true; document.body.style.overflow = ""; }
+
+form.addEventListener("input", update);
+form.addEventListener("change", update);
+addEventListener("scroll", update, {passive:true});
+form.addEventListener("click", e=>{ const b = e.target.closest("[data-send]"); if(b) openSheet(+b.dataset.send); });
+$("#bcl").onclick = closeSheet;
+$("#ov").addEventListener("click", e=>{ if(e.target.id==="ov") closeSheet(); });
+addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#ov").hidden) closeSheet(); });
+
+$("#bwa").onclick = ()=>{
+  const txt = $("#sum").value, num = CONFIG.whatsapp.replace(/\D/g,"");
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+  if(url.length > 7500){ toast("O texto é grande para o link do WhatsApp. Use “Copiar texto” e cole na conversa."); return; }
+  window.open(url, "_blank", "noopener");
+};
+$("#bcp").onclick = async ()=>{
+  const ta = $("#sum"); let ok = false;
+  try{ await navigator.clipboard.writeText(ta.value); ok = true; }
+  catch(e){ ta.select(); try{ ok = document.execCommand("copy"); }catch(_){} }
+  toast(ok ? "Copiado. Agora é só colar no WhatsApp." : "Não consegui copiar. Selecione o texto e copie manualmente.");
+};
+$("#bdl").onclick = ()=>{
+  const S = read(), slug = (S.empresa||"cliente").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "cliente";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#sum").value],{type:"text/plain;charset=utf-8"}));
+  a.download = `levantamento-${slug}.txt`; document.body.appendChild(a); a.click(); a.remove();
+};
+$("#reset").onclick = ()=>{
+  if(!confirm("Apagar todas as respostas deste aparelho e recomeçar?")) return;
+  try{ localStorage.removeItem(CONFIG.storageKey); }catch(e){}
+  location.reload();
+};
+
+restore(); update();
+</script>
+</body>
+</html>
